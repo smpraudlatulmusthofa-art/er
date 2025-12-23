@@ -95,49 +95,81 @@ async function search() {
     const resBox = document.getElementById("result");
 
     if (!nisn) {
-        resBox.innerHTML = `<div class="p-4 bg-amber-50 text-amber-700 rounded-2xl text-sm font-bold">Masukkan NISN!</div>`;
+        resBox.innerHTML = `
+            <div class="flex items-center gap-3 p-4 bg-amber-50 text-amber-700 rounded-2xl border border-amber-100 animate-in fade-in zoom-in duration-300">
+                <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                <span class="text-sm font-bold">Mohon masukkan NISN Anda</span>
+            </div>`;
+        lucide.createIcons();
         return;
     }
 
-    resBox.innerHTML = `<div class="text-center py-6 font-bold text-indigo-400 animate-pulse">Memvalidasi...</div>`;
+    resBox.innerHTML = `
+        <div class="flex flex-col items-center justify-center py-6">
+            <div class="w-10 h-10 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
+            <p class="mt-4 text-[10px] font-bold text-indigo-400 uppercase tracking-widest animate-pulse">Memvalidasi Data...</p>
+        </div>
+    `;
 
     try {
         const req = await fetch(`${API_URL}?nisn=${encodeURIComponent(nisn)}`);
         const data = await req.json();
 
         if (data.error) {
-            resBox.innerHTML = `<div class="p-4 bg-slate-50 text-slate-600 rounded-2xl text-center font-bold border border-dashed">${data.error}</div>`;
+            resBox.innerHTML = `
+                <div class="text-center p-8 bg-slate-50 rounded-[2rem] border border-dashed border-slate-200 animate-in fade-in duration-500">
+                    <div class="bg-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm text-slate-300">
+                        <i data-lucide="search-x" class="w-6 h-6"></i>
+                    </div>
+                    <p class="text-slate-600 font-bold text-sm">${data.error}</p>
+                </div>`;
+            lucide.createIcons();
             return;
         }
 
-        // TAMPILKAN DATA (Langsung pakai data.nama, data.kelas, dll)
+        // TAMPILKAN HASIL (Gaya Desain Tetap Sama)
         resBox.innerHTML = `
-            <div class="space-y-4 animate-in slide-in-from-bottom-4 duration-500">
-                <div class="bg-white p-6 rounded-[2rem] border border-indigo-100 shadow-sm">
-                    <p class="text-[10px] text-indigo-400 font-bold uppercase tracking-widest">Nama Siswa</p>
-                    <h3 class="text-lg font-extrabold text-slate-800 mb-4">${data.nama}</h3>
-                    
-                    <div class="grid grid-cols-2 gap-3 text-sm">
-                        <div class="bg-slate-50 p-3 rounded-xl">
-                            <p class="text-[9px] text-slate-400 font-bold">NISN</p>
-                            <p class="font-bold text-slate-700">${data.nisn}</p>
+            <div class="space-y-4 animate-in slide-in-from-bottom-4 duration-700">
+                <div class="bg-gradient-to-br from-indigo-50/50 to-white p-6 rounded-[2.5rem] border border-indigo-100 shadow-sm">
+                    <div class="flex items-center gap-4 mb-5">
+                        <div class="bg-indigo-600 p-3 rounded-2xl text-white shadow-md">
+                            <i data-lucide="user" class="w-6 h-6"></i>
                         </div>
-                        <div class="bg-slate-50 p-3 rounded-xl">
-                            <p class="text-[9px] text-slate-400 font-bold">KELAS</p>
-                            <p class="font-bold text-slate-700">${data.kelas}</p>
+                        <div>
+                            <p class="text-[9px] uppercase tracking-[0.15em] text-indigo-400 font-extrabold">Nama Lengkap Siswa</p>
+                            <h3 class="text-lg font-extrabold text-slate-800 uppercase leading-tight">${data.nama}</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white p-4 rounded-2xl border border-indigo-50 shadow-sm">
+                            <p class="text-[9px] uppercase tracking-wider text-slate-400 font-bold mb-1">ID NISN</p>
+                            <div class="flex items-center gap-2 text-slate-700 font-bold">
+                                <i data-lucide="id-card" class="w-4 h-4 text-indigo-500"></i>
+                                <span class="text-sm tracking-tight">${data.nisn}</span>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-indigo-50 shadow-sm">
+                            <p class="text-[9px] uppercase tracking-wider text-slate-400 font-bold mb-1">Kelas</p>
+                            <div class="flex items-center gap-2 text-slate-700 font-bold">
+                                <i data-lucide="milestone" class="w-4 h-4 text-indigo-500"></i>
+                                <span class="text-sm tracking-tight">${data.kelas}</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <a href="${data.link}" target="_blank" class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-200">
-                    <i data-lucide="external-link" class="w-5 h-5"></i> Lihat Rapor
+                <a href="${data.link}" target="_blank"
+                    class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white py-4 rounded-2xl flex items-center justify-center gap-3 font-bold hover:from-indigo-700 hover:to-violet-700 shadow-2xl shadow-indigo-500/40 transition-all transform active:scale-[0.98]">
+                    <i data-lucide="external-link" class="w-5 h-5"></i>
+                    Lihat Rapor Digital
                 </a>
             </div>
         `;
         lucide.createIcons();
 
     } catch (err) {
-        resBox.innerHTML = `<div class="p-4 bg-red-50 text-red-600 rounded-2xl text-center text-xs font-bold">Koneksi Error.</div>`;
+        resBox.innerHTML = `<div class="p-4 bg-red-50 text-red-600 rounded-2xl text-center text-xs font-bold">Gagal memuat data. Periksa koneksi Anda.</div>`;
     }
 }
 lucide.createIcons();
